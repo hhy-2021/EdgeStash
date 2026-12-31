@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "edgestash",
+  "main": "worker/index.ts",
+  "keep_vars": true,
+  "compatibility_date": "2026-06-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/d/*"]
+  },
+  "r2_buckets": [{ "binding": "R2_BUCKET", "bucket_name": "edgestash-files" }],
+  "kv_namespaces": [{ "binding": "KV_STORE", "id": "00000000000000000000000000000000" }],
+  "durable_objects": {
+    "bindings": [{ "name": "DRIVE", "class_name": "Drive" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Drive"] }]
+}

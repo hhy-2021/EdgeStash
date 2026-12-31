@@ -1,0 +1,150 @@
+.es-preview {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  color: #27304a;
+  background: #f6f7fc;
+}
+
+.es-preview > img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.es-preview :is(iframe, video, .es-preview-scroll) {
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.es-preview video {
+  background: #121421;
+}
+
+.es-preview-notice,
+.es-preview-audio {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  text-align: center;
+  font-size: 14px;
+  color: #626c83;
+}
+
+.es-preview-notice strong {
+  color: #29304a;
+}
+.es-preview-notice svg,
+.es-preview-audio svg {
+  color: var(--primary, #405de0);
+  margin-bottom: 8px;
+}
+.es-preview-audio {
+  width: min(85%, 480px);
+  gap: 24px;
+}
+.es-preview-audio audio {
+  width: 100%;
+}
+
+.es-preview-scroll {
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fefeff;
+  color: #252b42;
+  line-height: 1.8;
+  font-size: 15px;
+  padding: clamp(18px, 4vw, 48px);
+  overflow-wrap: anywhere;
+}
+
+.es-preview-scroll article {
+  margin: auto;
+  max-width: 46em;
+}
+.es-preview-scroll article > :first-child {
+  margin-top: 0;
+}
+.es-preview-scroll article :is(h1, h2, h3, h4, h5, h6) {
+  margin: 1.4em 0 0.6em;
+  line-height: 1.4;
+}
+.es-preview-scroll article h1 {
+  font-size: 1.85em;
+}
+.es-preview-scroll article h2 {
+  font-size: 1.45em;
+}
+.es-preview-scroll article h3 {
+  font-size: 1.2em;
+}
+.es-preview-scroll article img {
+  max-width: 100%;
+  height: auto;
+}
+.es-preview-scroll :is(ol, ul) {
+  padding-inline-start: 1.6em;
+}
+.es-preview-scroll ul {
+  list-style: disc;
+}
+.es-preview-scroll ol {
+  list-style: decimal;
+}
+.es-preview-scroll p {
+  margin-block: 0.8em;
+}
+.es-preview-scroll blockquote {
+  margin-inline: 0;
+  padding-inline: 1.3em;
+  color: #555b85;
+  font-style: italic;
+}
+.es-preview-scroll :is(pre, code) {
+  font:
+    14px/1.7 Consolas,
+    Menlo,
+    monospace;
+  tab-size: 4;
+}
+.es-preview-scroll > pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+.es-preview-scroll article pre {
+  overflow: auto;
+  padding: 1em;
+  background: #f1f3fa;
+}
+.es-preview-scroll :not(pre) > code {
+  padding: 0.15em 0.3em;
+  background: #f1f3fa;
+}
+.es-preview-scroll table {
+  display: block;
+  overflow: auto;
+  border-collapse: collapse;
+}
+.es-preview-scroll :is(td, th) {
+  padding: 0.4em 0.8em;
+  border: 1px solid #dce0ee;
+}
+.es-preview-scroll th {
+  background: #f5f6fe;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .es-preview-spinner {
+    animation: es-preview-spin 0.85s linear infinite;
+  }
+  @keyframes es-preview-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+}

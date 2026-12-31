@@ -1,0 +1,59 @@
+{
+  "name": "edgestash",
+  "version": "2.1.0",
+  "private": true,
+  "type": "module",
+  "cloudflare": {
+    "bindings": {
+      "ADMIN_PASSWORD": {
+        "description": "设置你的云盘管理员登录密码。请使用独立的长随机密码，替换示例值。不要填写 Cloudflare 账号密码或 API Token。"
+      },
+      "R2_BUCKET": {
+        "description": "存放文件的私有 R2 存储桶。新用户请创建新桶，保持公共访问关闭。"
+      },
+      "KV_STORE": {
+        "description": "用于兼容旧版数据。新用户请创建空的 KV 命名空间。"
+      },
+      "DRIVE": {
+        "description": "自动创建的 SQLite Durable Object，保存用户、链接、密钥摘要和统计。"
+      }
+    }
+  },
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "dev": "npm run build && wrangler dev --local",
+    "build": "vite build",
+    "check": "tsc --noEmit && tsc --noEmit -p worker",
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "setup": "npm run check && npm run build && node scripts/quickstart.mjs",
+    "deploy": "npm run check && npm run build && wrangler deploy",
+    "dry-run": "npm run check && npm run build && wrangler deploy --dry-run",
+    "test:browser": "npm run build && playwright test"
+  },
+  "dependencies": {
+    "@fontsource-variable/manrope": "^6.0.0",
+    "cfb": "^1.2.2",
+    "dompurify": "^3.5.2",
+    "fflate": "^0.8.4",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.96.0",
+    "mammoth": "^1.13.1",
+    "marked": "^18.4.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@playwright/test": "^1.66.1",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "miniflare": "^5.20261217.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.177.0"
+  }
+}

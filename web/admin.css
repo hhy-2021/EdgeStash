@@ -1,0 +1,263 @@
+.admin-area {
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+  container: admin / inline-size;
+}
+.admin-summary,
+.admin-endpoint {
+  display: flex;
+  align-items: center;
+  margin: 12px 0 26px;
+}
+.admin-summary {
+  gap: clamp(16px, 6cqw, 88px);
+  padding: 12px 0;
+}
+.admin-summary dt,
+.admin-summary dd,
+.admin-endpoint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline: 0;
+  font-size: 13px;
+}
+.admin-summary dt,
+.admin-endpoint > span {
+  color: var(--muted);
+  white-space: nowrap;
+}
+.admin-summary svg {
+  width: 16px;
+  height: 16px;
+  color: var(--blue);
+}
+.admin-summary dd {
+  margin-top: 5px;
+  font-weight: 700;
+  font-size: clamp(20px, 4cqw, 28px);
+  font-variant-numeric: tabular-nums;
+}
+.admin-endpoint {
+  gap: 14px;
+  padding: 9px 13px;
+  border-radius: 9px;
+  background: var(--tint);
+}
+.admin-endpoint code {
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.admin-endpoint a {
+  color: var(--blue);
+  margin-left: auto;
+  font-size: 13px;
+}
+.admin-reference {
+  color: var(--muted);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+.admin-empty > svg {
+  color: var(--blue);
+  width: 46px;
+  height: 46px;
+  stroke-width: 1.35;
+  margin-bottom: 12px;
+}
+.admin-list {
+  width: 100%;
+  text-align: left;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 13px;
+  color: var(--muted);
+}
+.admin-list tr {
+  border-bottom: 1px solid var(--line);
+}
+.admin-list tbody tr:hover {
+  background-color: var(--tint);
+}
+.admin-list :is(th, td) {
+  padding: 15px 7px;
+  vertical-align: middle;
+  font-weight: 400;
+  text-align: left;
+}
+.admin-list thead th {
+  font-size: 12px;
+  font-weight: 500;
+}
+.admin-list tr > :last-child {
+  width: 104px;
+  padding-right: 0;
+  text-align: right;
+  white-space: nowrap;
+}
+.admin-list thead th:last-child {
+  padding-right: 18px;
+}
+.admin-list thead th:nth-last-child(2) {
+  width: 155px;
+}
+.admin-links thead th:nth-child(2) {
+  width: 92px;
+}
+.admin-links thead th:nth-child(3) {
+  width: 128px;
+}
+.admin-agents thead th:nth-child(2) {
+  width: 27%;
+}
+.admin-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+.admin-item > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--blue);
+}
+.admin-item > span:last-child,
+.admin-item small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.admin-item small {
+  display: block;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.admin-kind svg,
+.admin-views svg {
+  width: 14px;
+  height: 14px;
+  vertical-align: -2px;
+  margin-right: 4px;
+}
+.admin-views span {
+  display: inline-block;
+  margin-right: 12px;
+}
+.admin-buttons button {
+  vertical-align: middle;
+}
+.admin-buttons .ghost {
+  padding-inline: 10px;
+}
+.admin-pager {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-block: 15px;
+  font-size: 13px;
+}
+.admin-scopes {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.admin-scopes legend {
+  padding: 0 0 6px;
+  font-weight: 600;
+}
+.admin-scopes label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-block: 7px;
+  cursor: pointer;
+}
+.admin-scopes strong {
+  font-weight: 500;
+  flex: none;
+}
+.admin-scopes span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.admin-scopes input[type='checkbox'] {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--blue);
+}
+@container admin (width < 745px) {
+  .admin-list,
+  .admin-list tbody {
+    display: block;
+  }
+  .admin-list thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .admin-list tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 7px 12px;
+    padding: 15px 0;
+  }
+  .admin-list :is(th, td) {
+    padding: 0;
+    font-size: 12px;
+  }
+  .admin-list tr > :last-child {
+    grid-area: 1 / 2;
+    width: auto;
+  }
+  .admin-list .admin-date,
+  .admin-list .admin-rights {
+    grid-column: 1 / -1;
+  }
+  .admin-date::before {
+    content: attr(data-label) ' ';
+  }
+  .admin-views {
+    justify-self: end;
+  }
+  .admin-views span:last-child {
+    margin: 0;
+  }
+  .admin-item > span:last-child {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .admin-item {
+    gap: 8px;
+  }
+  .admin-item small {
+    white-space: normal;
+  }
+  .admin-summary {
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .admin-summary dt {
+    gap: 4px;
+    font-size: 12px;
+  }
+  .admin-endpoint {
+    gap: 8px;
+  }
+}

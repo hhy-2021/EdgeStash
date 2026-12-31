@@ -1,153 +1,116 @@
-# EdgeStash | 一款全新的Cloudflare R2云盘，支持带密码分享、查看下载量、管理用户等功能
+# EdgeStash | 一款支持断点续传、密码分享和在线预览的 Cloudflare R2 云盘
 
+**EdgeStash** 是一款可以部署到自己 Cloudflare 账号里的私有云盘，适合个人和小团队使用。
 
-**EdgeStash** 是一个功能强大、易于部署的私有云盘解决方案，完全构建在 Cloudflare 的全球网络之上。它利用 **Cloudflare Workers**、**R2 存储** 和 **KV 存储**，为您提供一个安全、快速且低成本的个人或团队文件存储与分享平台。
+把文件拖进网页，就能看到上传速度和剩余时间。分享给朋友时，可以设个密码、选好有效期。对方在手机上打开链接，点一下「预览」就能看文档和图片，无需注册账号。
 
-EdgeStash**支持带密码分享文件、在线预览docx或pdf文档、后台管理授权用户、查看分享文件浏览/下载量！**
+**2.1 版支持多线程上传下载、断点续传和文件直链。** 你还可以给 AI Agent 单独发一把 API 密钥，让它上传资料、下载文件或创建分享链接。
 
-这个项目旨在提供一个“一键部署”的体验，您只需要一个 Cloudflare 账户，即可在几分钟内拥有属于自己团队的云盘服务。
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/hhy-2021/EdgeStash)
+
+**第一次部署？** 先[开通 R2](https://developers.cloudflare.com/r2/get-started/)，再点上方按钮。无需手动 Fork，也不用在电脑上安装开发工具。
+
+> [!IMPORTANT]
+> 已有 EdgeStash 云盘的朋友，请看 [旧版升级指南](docs/deploy.md#从旧版升级)。上方按钮用于新建云盘。原来的 `R2_BUCKET`、`KV_STORE`、`ADMIN_PASSWORD` 三个名称都保留了。
 
 ## 🛸 预览
 
-<!-- - 🌍 官网：[xxx.com未完成](https:// /)
-- 😃 部署视频教程：未制作完成 -->
+| 文件管理与传输进度 | 并发上传与下载设置 |
+| :---: | :---: |
+| [![传输面板显示进度、速度和剩余时间](docs/transfer.png)](docs/transfer.png) | [![分别选择上传与下载的并发路数](docs/settings.png)](docs/settings.png) |
+| **带密码的文件分享** | **收件人在线预览 Markdown** |
+| [![分享页提供预览和下载按钮](docs/share.png)](docs/share.png) | [![在分享页直接阅读厦门周末散步计划](docs/preview.png)](docs/preview.png) |
 
-|                                    |                                    |
-| ---------------------------------- | ---------------------------------- |
-| ![Demo](.//imgs/1.png) | ![Demo](./imgs/2.png) |
-| ![Demo](.//imgs/3.png) | ![Demo](./imgs/4.png) |
-
-### 视频：功能快速预览 + 部署教程
-https://www.bilibili.com/video/BV1s2FPzqEdA/
+[登录页](docs/login.png) · [文件列表](docs/files.png) · [手机网格视图](docs/mobile.png) · [第一版演示视频](https://www.bilibili.com/video/BV1s2FPzqEdA/)（视频里的单文件部署步骤仅适用于旧版）
 
 ## ✨ 核心特性
 
-- **👑多用户系统**：
-  - **管理员**：拥有最高权限，可通过密码登录，管理用户、分享链接和查看统计数据。
-  - **授权用户**：由管理员授权创建（邮箱+密码），授权用户仅可浏览文件首页，无法进入管理后台。
-  - **普通用户**：使用密码下载被分享文件，无密码保护的分享文件可直接下载。
-
-- **⏳灵活的文件分享**：
-  - **密码保护**：为分享链接设置访问密码。
-  - **有效期设置**：支持 1 小时、1 天、1 个月或永久有效。
-  - **访问统计**：跟踪每个分享链接的浏览和下载次数。
-
-- **🧸在线文件预览**：
-  - 无需下载，直接在浏览器中预览多种文件格式。
-  - **文档**：Word (.docx), PDF, Markdown (.md), 纯文本 (.txt)。
-  - **图片**：JPG, PNG, GIF, WebP, SVG 等。
-  - **代码/数据**：JSON 文件自动格式化。
-  - **音视频**：MP4, WebM, MP3, WAV 等。
-
-- **📁强大的文件管理**：
-  - 支持文件和文件夹的创建、重命名、移动和删除。
-  - 拖拽式文件上传和多文件上传。
-  - 面包屑导航，轻松在不同层级目录间穿梭。
-
-- **🔧管理后台**：
-  - **数据统计**：实时查看总分享数、总浏览量和总下载量。
-  - **用户管理**：轻松添加新用户、撤销现有用户授权。
-  - **分享管理**：集中查看和删除所有已创建的分享链接。
-
-- **💡现代化界面**：
-  - 紫蓝色系渐变配色，美观、专业。
-  - 完全响应式设计，适配桌面、平板和手机。
-  - 流畅的动画和操作反馈提示。
-
-- **🙈安全与隐私**：
-  - 所有数据存储在您自己的 R2 和 KV 中，完全掌控。
-  - 通过 JWT (JSON Web Tokens) 进行安全的会话管理。
+- **⚡ 多线程上传下载**
+  - 大文件自动分片，可分别设置上传和下载并发数，支持自动、1 路、4 路、8 路。
+  - 实时显示进度、速度和预计剩余时间。遇到网络中断，可从已完成的分片继续。
+- **⏳ 文件分享与直链**
+  - 分享可设置密码，有效期可选 1 小时、1 天、30 天或永久。后台可查看浏览量、下载量，随时撤销链接。
+  - 直链可用于图片引用、音视频播放和程序下载。任何拿到直链的人都能读取文件，需要密码时请选择普通分享。
+- **🧸 在线预览**
+  - 在云盘和分享页都能查看 TXT、Markdown、Word、PDF、JSON、图片及浏览器支持的音视频。
+  - Word 文档在浏览器内解析。旧版 `.doc` 支持正文预览，`.docx` 的排版可能与原文略有差异。
+- **👑 多用户与管理后台**
+  - 管理员用密码登录，可添加或撤销用户、管理分享和 API 密钥、设置并发数。
+  - 授权用户用邮箱和密码登录，可管理整个云盘的文件。只想给别人看一份文件时，发分享链接即可。
+- **📁 文件管理**
+  - 支持拖放和多文件上传、新建文件夹、移动、重命名和删除，手机上也能切换列表与网格视图。
+- **🤖 AI Agent 接入**
+  - 读取、上传、创建分享、生成直链、删除五项权限可以分别授权。每个 Agent 的密钥都能独立撤销。
 
 ## 🚀 部署指南
 
-部署 EdgeStash 非常简单，全程在 Cloudflare Dashboard 中完成。
+### 方法一　点按钮部署，推荐给新用户
 
-### 前置要求
+准备一个 GitHub 账号和一个已开通 R2 的 Cloudflare 账号。[R2 有免费用量，超出后按量计费](https://developers.cloudflare.com/r2/pricing/)。
 
-- 一个 Cloudflare 账户。
-- 已开通 R2 和 Workers 、 KV 服务。
+1. 点击页首的 **Deploy to Cloudflare**，登录 Cloudflare，按提示授权 GitHub。Cloudflare 会在你的账号下创建一份项目副本。
+2. 确认仓库、Worker 和存储资源的名称。将 `ADMIN_PASSWORD` 的示例值换成自己的管理员密码，建议使用密码管理器生成并保存。
+3. 点击 **Deploy**。Cloudflare 会创建并绑定所需资源，一起发布网页和 Worker。[官方部署按钮说明](https://developers.cloudflare.com/workers/platform/deploy-buttons/)
+4. 打开生成的 `workers.dev` 地址，选择「管理员」，用刚刚设置的密码登录。试着上传一份 TXT，点「分享」，再用手机打开链接预览。
 
-### 部署步骤
+| 配置 | 变量名 | 用途 |
+| :--- | :--- | :--- |
+| 管理员密码 | `ADMIN_PASSWORD` | 你自己设置的云盘登录密码，请勿填写 Cloudflare API Token |
+| R2 存储桶 | `R2_BUCKET` | 保存文件，保持私有即可 |
+| KV 命名空间 | `KV_STORE` | 用于导入旧版用户、分享和统计，新用户使用空的命名空间 |
+| Durable Object | `DRIVE` | 自动创建，保存新版用户、分享、密钥摘要和设置，无需手动建表 |
 
-| 配置   | 变量名          | 说明              |
-| :----- | :----------------------------- | :------------------------- |
-| `R2` | `R2_BUCKET` | 存放文件的地方，名称随意|
-| `KV` | `KV_STORE`| 存放链接的地方，名称随意|
-| `管理员密码` | `ADMIN_PASSWORD`| 你想设置什么都行  |
+### 方法二　下载源码，在电脑上部署
 
+不想连接 GitHub？先安装 [Node.js 24](https://nodejs.org/)，下载并解压完整源码，确认 Cloudflare 账号已开通 R2。
 
-1.  **创建 R2 存储桶**
-    - 登录 Cloudflare -> R2 -> 创建存储桶。
-    - 记下您的存储桶名称（例如 `edgestash-files`）。
+- **Windows**　双击根目录的 [一键部署.cmd](./一键部署.cmd)。
+- **macOS / Linux**　在项目根目录打开终端，依次运行以下命令。
 
-2.  **创建 KV 命名空间**
-    - 登录 Cloudflare -> Workers 和 Pages -> KV -> 创建命名空间。
-    - 记下您的命名空间名称（例如 `edgestash-kv`）。
+```sh
+npm ci
+npm run setup
+```
 
-3.  **创建 Worker**
-    - 登录 Cloudflare -> Workers 和 Pages -> 创建应用程序 -> 创建 Worker。
-    - 为您的 Worker 命名（例如 `edgestash`），然后点击 **部署**。
+按提示登录 Cloudflare 并设置管理员密码。**保留自动生成的 `wrangler.quick.jsonc`**，下次在原目录再次运行就能更新同一套云盘。
 
-4.  **上传代码**
-    - 在 Worker 页面，点击 **编辑代码**。
-    - 将本项目提供的 `worker.js` 文件内容完整粘贴进去。
-    - 点击 **部署**。
-
-5.  **配置绑定**
-    - 返回 Worker 概览页面，点击 **设置** -> **变量和机密**。
-    - **配置环境变量**：
-        - `ADMIN_PASSWORD`：设置您的管理员登录密码。
-    - **配置 R2 绑定**：
-        - 变量名称：`R2_BUCKET`
-        - R2 存储桶：选择您在第 1 步创建的存储桶。
-    - **配置 KV 绑定**：
-        - 变量名称：`KV_STORE`
-        - KV 命名空间：选择您在第 2 步创建的命名空间。
-
-6.  **完成！**
-    - 访问您的 Worker URL (`https://<worker-name>.<subdomain>.workers.dev`) 即可开始使用！
-7.  **绑定你自己的域名！**
-
-### 😤已知的小bug
-管理员登录时如果点击`登录`按钮无反应，切换到`用户登录`，把`用户登录`的`邮箱`**输入框内容清空**，然后重新进行管理员登录即可~
-
+想自己 Fork 后自动部署、绑定域名或迁移旧版？请看 [完整部署指南](docs/deploy.md)。
 
 ## 📚 API 接口参考
 
-EdgeStash 通过一套 RESTful API 提供服务，以下是核心接口列表。
+在「管理后台 → API 密钥」中给 Agent 创建密钥。密钥只显示一次，请保存在密钥管理器中。私有接口使用请求头 `Authorization: Bearer <你的密钥>`。
 
-| 方法   | 路径                           | 说明                       |
-| :----- | :----------------------------- | :------------------------- |
-| **认证** |                              |                            |
-| `POST` | `/api/login`                   | 管理员或用户登录           |
-| `POST` | `/api/logout`                  | 退出登录                   |
-| `GET`  | `/api/auth/check`              | 检查当前登录状态           |
-| **文件管理** |                            |                            |
-| `GET`  | `/api/files/*`                 | 获取指定路径下的文件和文件夹 |
-| `POST` | `/api/files/*`                 | 上传文件到指定路径         |
-| `PUT`  | `/api/files/*`                 | 重命名文件或文件夹         |
-| `DELETE`| `/api/files/*`                 | 删除文件或文件夹           |
-| `POST` | `/api/folders`                 | 创建新文件夹               |
-| `GET`  | `/api/download/*`              | 下载文件                   |
-| `GET`  | `/api/preview/*`               | 获取文件内容用于在线预览   |
-| **分享管理** |                            |                            |
-| `POST` | `/api/share`                   | 为文件创建分享链接         |
-| `GET`  | `/api/share/:id`               | 获取分享链接信息           |
-| `POST` | `/api/share/:id/download`      | 下载分享的文件             |
-| **管理后台** |                            |                            |
-| `GET`  | `/api/admin/stats`             | 获取统计数据               |
-| `GET`  | `/api/admin/shares`            | 列出所有分享链接           |
-| `DELETE`| `/api/admin/shares/:id`        | 删除指定的分享链接         |
-| `GET`  | `/api/admin/users`             | 列出所有授权用户           |
-| `POST` | `/api/admin/users`             | 创建新用户                 |
-| `DELETE`| `/api/admin/users/:email`      | 删除指定用户               |
+| 方法 | 接口 | 用途 |
+| :--- | :--- | :--- |
+| GET | `/api/v1/files` | 列出目录中的文件 |
+| PUT | `/api/v1/files?path=…` | 上传文件 |
+| GET | `/api/v1/download?path=…` | 下载文件，支持分段读取 |
+| POST | `/api/v1/shares` | 创建分享链接，可设置密码和期限 |
+| POST | `/api/v1/direct` | 获取文件直链 |
+| DELETE | `/api/v1/files?path=…&kind=file` | 删除指定文件，无回收站 |
+
+[Agent 接入指南与调用示例](docs/API.md) · [OpenAPI 3.1 定义](public/openapi.json)
+
+## 💡 常见问题
+
+**单个文件只能上传 200 MB 吗？**
+
+网页上传超过 16 MiB 的文件时会自动分片。例如 200 MiB 的文件会分成 25 片，每片 8 MiB。Agent 上传大文件也可以使用[分片接口](docs/API.md#用-python-分片上传并创建带密码的分享)。
+
+**刷新页面以后怎么续传？**
+
+用同一浏览器打开原来的云盘，在「传输列表」里选择原文件继续上传。下载任务直接点「继续」，密码分享需要重新输入密码。小文件和未传完的单个分片会从头传。清除站点数据会丢失本机进度。[查看续传条件与存储限制](docs/guide.md#大文件与断点续传)
+
+**还需要单独部署前端吗？**
+
+网页通过 Workers Static Assets 随 Worker 一起发布，一个域名就能打开云盘、访问 API 和分享文件。[本地开发与测试](docs/guide.md#本地开发与验收)
 
 ## 📜 开源协议
 
-本项目采用 **MIT License** 开源。
-您可以自由地使用、修改、分发本项目的代码，但需要在您的衍生作品中包含原始的版权和许可声明。
+本项目采用 [MIT License](LICENSE) 开源。欢迎使用、修改和分发，请保留原始版权和许可声明。
 
 ---
+
 ## Star History
 
 [![Star History Chart](https://api.star-history.com/svg?repos=hhy-2021/EdgeStash&type=date&legend=top-left)](https://www.star-history.com/#hhy-2021/EdgeStash&type=date&legend=top-left)
