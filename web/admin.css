@@ -4,13 +4,10 @@
   color: var(--ink);
   container: admin / inline-size;
 }
-.admin-summary,
-.admin-endpoint {
+.admin-summary {
   display: flex;
   align-items: center;
   margin: 12px 0 26px;
-}
-.admin-summary {
   gap: clamp(16px, 6cqw, 88px);
   padding: 12px 0;
 }
@@ -39,22 +36,131 @@
   font-size: clamp(20px, 4cqw, 28px);
   font-variant-numeric: tabular-nums;
 }
+.admin-access {
+  margin-bottom: 21px;
+  padding-inline: 18px;
+  border-radius: 12px;
+  background: var(--tint);
+  font-size: 13px;
+}
 .admin-endpoint {
   gap: 14px;
-  padding: 9px 13px;
-  border-radius: 9px;
-  background: var(--tint);
+  padding-block: 9px;
+  border-bottom: 1px solid #dfe7f4;
 }
-.admin-endpoint code {
+.admin-access code {
   min-width: 0;
-  font-size: 13px;
+  color: var(--ink);
   overflow-wrap: anywhere;
   user-select: all;
 }
-.admin-endpoint a {
+.admin-access a,
+.skill-intro,
+.skill-heading,
+.skill-downloads {
+  display: flex;
+  align-items: center;
+}
+.admin-access a {
+  min-height: 36px;
+  gap: 2px;
   color: var(--blue);
-  margin-left: auto;
-  font-size: 13px;
+  text-decoration: none;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.admin-access a:not(.secondary):hover {
+  text-decoration: underline;
+}
+.admin-access a svg,
+.skill-heading button svg {
+  width: 15px;
+  height: 15px;
+}
+.admin-endpoint a {
+  margin-inline-start: auto;
+}
+.skill-intro {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  padding-block: 15px 18px;
+}
+.skill-heading {
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.skill-heading > svg {
+  width: 21px;
+  height: 21px;
+  color: var(--blue);
+}
+.skill-heading h2 {
+  font-size: 15px;
+  font-weight: 700;
+}
+.skill-heading button {
+  gap: 2px;
+  min-height: 30px;
+}
+.skill-heading button[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.skill-intro p {
+  margin: 3px 0 0 29px;
+  color: #536580;
+  line-height: 1.7;
+}
+.skill-downloads {
+  flex-wrap: wrap;
+  gap: 5px 16px;
+}
+.skill-downloads .secondary {
+  gap: 7px;
+  padding-inline: 13px;
+}
+.skill-downloads .secondary:hover {
+  border-color: #aec7fc;
+}
+#skill-setup {
+  margin: 0;
+  padding: 14px 0 16px 20px;
+  border-top: 1px solid #dfe7f4;
+  line-height: 1.9;
+  color: #536580;
+}
+#skill-setup li::marker {
+  color: var(--blue);
+  font-weight: 650;
+}
+@container admin (width < 560px) {
+  .admin-access {
+    padding-inline: 13px;
+  }
+  .admin-endpoint {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    padding-block: 4px 8px;
+    gap: 0 6px;
+  }
+  .admin-endpoint a {
+    grid-area: 1 / 2;
+  }
+  .admin-endpoint code {
+    grid-column: 1;
+  }
+  .admin-endpoint button {
+    justify-self: end;
+  }
+  .skill-intro p {
+    margin-inline-start: 0;
+  }
+  .skill-downloads {
+    gap: 4px 10px;
+  }
+  .skill-downloads .secondary {
+    padding-inline: 9px;
+  }
 }
 .admin-reference {
   color: var(--muted);
@@ -257,7 +363,13 @@
     gap: 4px;
     font-size: 12px;
   }
-  .admin-endpoint {
-    gap: 8px;
+}
+@container admin (width < 340px) {
+  .skill-heading h2 {
+    font-size: 14px;
+  }
+  .skill-heading > svg,
+  .skill-downloads a:not(.secondary) svg {
+    display: none;
   }
 }

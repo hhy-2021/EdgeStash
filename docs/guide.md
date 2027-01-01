@@ -19,11 +19,23 @@
 
 ### 让 Agent 操作云盘
 
-1. 管理员进入「API 密钥 → 创建密钥」，勾选所需操作和有效期。读取、上传、分享、直链、删除可独立配置，默认只选读取和上传。
-2. 复制仅显示一次的密钥，保存到 Agent 的密钥管理器。通过 HTTP 请求头 `Authorization: Bearer es_…` 发送，避免把密钥写入提示词或 URL。
-3. 工具可导入 `https://你的域名/openapi.json`，或参考 [PowerShell、curl、Python 示例](API.md)。先用 `GET /api/v1/session` 查看实际权限。
+支持本地技能、能运行 Python 3.10 或更高版本的 Agent 可以使用 [EdgeStash Skill](../skills/edgestash/SKILL.md)。脚本只用 Python 标准库。
 
-权限覆盖整个云盘。分享或直链权限允许 Agent 通过链接获取已知路径的文件，即使没有勾选读取。请只给可信任的 Agent 授予这些权限。删除文件夹会递归删除其中的内容。
+1. 在「管理后台 → API 密钥」点击「下载 Agent Skill」，获取随本站部署的版本。也可从 [GitHub](https://raw.githubusercontent.com/hhy-2021/EdgeStash/main/public/edgestash-skill.zip) 或[国内镜像](https://gh-proxy.org/https://raw.githubusercontent.com/hhy-2021/EdgeStash/main/public/edgestash-skill.zip) 获取主分支版本。镜像由第三方 GH-Proxy 提供。
+2. 解压后，把整个 `edgestash` 目录放进 Agent 的技能目录。例如，安装到 Codex 个人技能目录后，应能找到 `~/.codex/skills/edgestash/SKILL.md`。
+3. 在同一页面点击「创建密钥」，选择有效期和所需权限。默认勾选读取和写入。完整密钥只显示一次，请存入密钥管理器。
+4. 在 Agent 运行环境中设置 `EDGESTASH_BASE_URL` 为页面显示的完整 API 地址（含 `/api/v1`），通过密钥管理器注入 `EDGESTASH_KEY`。不要将密钥写入聊天、技能文件或命令行。
+5. 重新加载 Agent，询问“我的 EdgeStash 密钥有哪些权限？”确认能连接后，试试下面的指令。
+
+| 对 Agent 说 | 所需权限 |
+| --- | --- |
+| 把海报.png 上传到 EdgeStash 的「活动」文件夹，给我分享链接和直链。 | 写入、分享、直链 |
+| 列出 EdgeStash 的「活动」文件夹，下载其中的海报.png。 | 读取 |
+| 为 EdgeStash 中的「活动/海报.png」创建一小时有效的分享链接。 | 分享 |
+
+权限覆盖整个云盘。即使未勾选读取，Agent 也能凭分享或直链权限公开已知路径的文件。直链无需密码，链接默认一天后过期。技能脚本只允许明确指定单个文件进行删除。直接调用 API 删除文件夹会递归删除其中的内容。
+
+其他工具可导入 `https://你的域名/openapi.json`，或参考 [PowerShell、curl、Python 示例](API.md)。私有请求通过 `Authorization: Bearer es_…` 认证。
 
 ## 前端如何部署
 
@@ -31,7 +43,7 @@
 
 | 请求 | 处理方 |
 | --- | --- |
-| `/`、`/s/…`、`/assets/…`、`/openapi.json` | Cloudflare Workers Static Assets |
+| `/`、`/s/…`、`/assets/…`、`/openapi.json`、`/edgestash-skill.zip` | Cloudflare Workers Static Assets |
 | `/api/*` | Worker 验证身份或分享权限并处理业务 |
 | `/d/*` | Worker 校验直链、有效期及 R2 版本，流式返回文件 |
 
@@ -79,3 +91,5 @@ npm run dry-run
 ```
 
 如果已有 Chrome，在 PowerShell 中设置 `$env:BROWSER_CHANNEL='chrome'` 可直接用 Chrome 运行浏览器测试，跳过安装 Chromium。测试使用独立的模拟资源，验证旧数据导入、权限撤销、并发统计、目录操作、限速进度条、断网重连、刷新续传、分享下载和缓存。额外设置 `$env:EDGE_LARGE_TEST='1'` 可运行 256 MiB 大文件上传下载及 SHA-256 比对。
+
+修改 `skills/edgestash/` 后，运行 `npm run pack:skill` 更新 `public/edgestash-skill.zip`，将源码和 ZIP 一起提交。`npm test` 会检查下载包和源码是否一致。检测到 Python 3.10 或更高版本时，还会使用本地模拟云盘测试技能脚本。

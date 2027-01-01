@@ -1,5 +1,7 @@
 # EdgeStash 智能体 API
 
+要让 Agent 直接操作云盘，可在「管理后台 → API 密钥」下载 Agent Skill。按[安装与配置说明](guide.md#让-agent-操作云盘)设置 `EDGESTASH_BASE_URL` 和 `EDGESTASH_KEY` 后，脚本即可上传、下载和生成链接。[命令与权限对照](../skills/edgestash/references/API.md)
+
 支持 OpenAPI 的 Agent 可以导入同域的 [OpenAPI 3.1 定义](../public/openapi.json)。在线地址为 `https://你的云盘域名/openapi.json`。若工具无法解析相对服务地址，把服务器地址设为 `https://你的云盘域名/api/v1`，认证选择 HTTP Bearer。
 
 管理员在后台为每个智能体单独创建密钥，按需要勾选权限。完整密钥只显示一次。把它存入智能体的密钥管理器，通过环境变量 `EDGESTASH_KEY` 注入调用进程。泄露或停用时，在后台撤销对应的密钥。

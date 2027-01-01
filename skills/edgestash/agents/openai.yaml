@@ -1,0 +1,4 @@
+interface:
+  display_name: "EdgeStash 云盘"
+  short_description: "管理 EdgeStash 云盘文件，按需上传、下载、创建分享页或生成直链"
+  default_prompt: "用 $edgestash 把这份文件上传到云盘的「资料」文件夹，创建一天内有效的分享链接。"

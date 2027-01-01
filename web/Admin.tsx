@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'react'
 import {
+  ArrowUpRight,
+  Bot,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -78,6 +81,74 @@ const scopeOptions = [
 ]
 const pageSize = 50
 const itemId = (item: Item) => ('email' in item ? item.email : item.id)
+
+const skillArchive = '/edgestash-skill.zip'
+const githubSkill = 'https://raw.githubusercontent.com/hhy-2021/EdgeStash/main/public' + skillArchive
+
+function AgentAccess() {
+  const endpoint = location.origin + base
+  const [expanded, setExpanded] = useState(false)
+  return (
+    <section className="admin-access" aria-label="API 接入">
+      <div className="admin-endpoint">
+        <span>API 地址</span>
+        <code>{endpoint}</code>
+        <CopyButton value={endpoint} compact />
+        <a href="/openapi.json" target="_blank" rel="noreferrer">
+          OpenAPI <ArrowUpRight />
+        </a>
+      </div>
+      <div className="skill-intro">
+        <div>
+          <div className="skill-heading">
+            <Bot aria-hidden="true" />
+            <h2>让 AI 上传、下载和分享文件</h2>
+            <button
+              className="text-link"
+              aria-expanded={expanded}
+              aria-controls="skill-setup"
+              onClick={() => setExpanded(!expanded)}
+            >
+              如何配置
+              <ChevronDown />
+            </button>
+          </div>
+          <p>“把海报.png 上传到 EdgeStash 的「活动」文件夹，给我分享链接和直链。”</p>
+        </div>
+        <div className="skill-downloads">
+          <a className="secondary" href={skillArchive} download>
+            <Download />
+            下载 Agent Skill
+          </a>
+          <a href={githubSkill} target="_blank" rel="noreferrer" aria-label="从 GitHub 下载 Agent Skill">
+            GitHub <ArrowUpRight />
+          </a>
+          <a
+            href={'https://gh-proxy.org/' + githubSkill}
+            target="_blank"
+            rel="noreferrer"
+            aria-label="从国内镜像下载 Agent Skill"
+            title="第三方下载加速服务 GH-Proxy"
+          >
+            国内镜像 <ArrowUpRight />
+          </a>
+        </div>
+      </div>
+      <ol id="skill-setup" hidden={!expanded}>
+        <li>
+          解压后，把 <code>edgestash</code> 文件夹放进 Agent 的技能目录（如 <code>~/.codex/skills/</code>
+          ）。需安装 Python 3.10 或更高版本。
+        </li>
+        <li>点击「创建密钥」，只勾选需要的权限。上面的示例需要写入、分享和直链权限。</li>
+        <li>
+          在 Agent 的环境变量中，将 <code>EDGESTASH_BASE_URL</code> 设为上方 API 地址，将{' '}
+          <code>EDGESTASH_KEY</code> 设为新密钥。请勿把密钥发到对话里。
+        </li>
+        <li>重新加载 Agent，试着问“我的 EdgeStash 密钥有哪些权限？”</li>
+      </ol>
+    </section>
+  )
+}
 
 function ScopeFields() {
   return (
@@ -228,7 +299,6 @@ function Details({ item }: { item: Item }) {
 export default function Admin({ section }: { section: Section }) {
   const info = sections[section]
   const path = '/admin/' + section
-  const endpoint = location.origin + base
   const create = section === 'users' ? '添加用户' : '创建密钥'
   const [dialog, setDialog] = useState<Dialog | null>(null)
   const [page, setPage] = useState(0)
@@ -303,16 +373,7 @@ export default function Admin({ section }: { section: Section }) {
         </div>
       </div>
       {stats && <Summary stats={stats} />}
-      {section === 'agents' && (
-        <div className="admin-endpoint">
-          <span>API 地址</span>
-          <code>{endpoint}</code>
-          <CopyButton value={endpoint} compact />
-          <a href="/openapi.json" target="_blank" rel="noreferrer">
-            OpenAPI
-          </a>
-        </div>
-      )}
+      {section === 'agents' && <AgentAccess />}
       {error ? (
         <div className="empty">
           <p className="error" role="alert">

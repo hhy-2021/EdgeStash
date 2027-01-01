@@ -138,8 +138,38 @@ test('create scoped agent key and revoke access', async ({ page }) => {
     (await page.request.get('/api/v1/session', { headers: { Authorization: 'Bearer ' + key } })).json()
   expect((await info()).scopes).toEqual(['read', 'write', 'share'])
   await button(page, '关闭').click()
+  await expect(page.getByRole('row').filter({ hasText: name })).toBeVisible()
+  await snapshot(page, 'agent-skill')
+  await button(page, '如何配置').click()
+  await expect(page.getByText('EDGESTASH_KEY', { exact: true })).toBeVisible()
+  await snapshot(page, 'agent-setup')
+  await page.setViewportSize({ width: 375, height: 812 })
+  await snapshot(page, 'agent-mobile')
+  await button(page, '如何配置').click()
+  await expect(page.getByText('EDGESTASH_KEY', { exact: true })).toBeHidden()
+  for (const width of [320, 390, 768, 1320]) {
+    await page.setViewportSize({ width, height: 820 })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  }
   await button(page.locator('tr').filter({ hasText: name }), '撤销').click()
   await button(page, '确认撤销').click()
   await expect(page.getByText(name)).toHaveCount(0)
   expect((await info()).role).toBe(null)
+})
+
+test('Agent Skill download matches the bundled ZIP and both public URLs target it', async ({ page }) => {
+  await login(page)
+  await button(page, 'API 密钥').click()
+  const link = (name) => page.getByRole('link', { name, exact: true })
+  const github = 'https://raw.githubusercontent.com/hhy-2021/EdgeStash/main/public/edgestash-skill.zip'
+  await expect(link('从 GitHub 下载 Agent Skill')).toHaveAttribute('href', github)
+  await expect(link('从国内镜像下载 Agent Skill')).toHaveAttribute(
+    'href',
+    'https://gh-proxy.org/' + github,
+  )
+  const [download] = await Promise.all([page.waitForEvent('download'), link('下载 Agent Skill').click()])
+  expect(download.suggestedFilename()).toBe('edgestash-skill.zip')
+  expect(await readFile(await download.path())).toEqual(await readFile('public/edgestash-skill.zip'))
+  await button(page, '用户管理').click()
+  await expect(link('下载 Agent Skill')).toHaveCount(0)
 })
