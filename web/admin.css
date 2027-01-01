@@ -113,7 +113,19 @@
 }
 .skill-downloads {
   flex-wrap: wrap;
-  gap: 5px 16px;
+  gap: 8px 10px;
+}
+.skill-downloads > span {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-right: 4px;
+  font-weight: 600;
+}
+.skill-downloads small {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
 }
 .skill-downloads .secondary {
   gap: 7px;
@@ -155,11 +167,13 @@
   .skill-intro p {
     margin-inline-start: 0;
   }
-  .skill-downloads {
-    gap: 4px 10px;
-  }
   .skill-downloads .secondary {
     padding-inline: 9px;
+  }
+}
+@container admin (width < 410px) {
+  .skill-downloads > span {
+    flex-basis: 100%;
   }
 }
 .admin-reference {
@@ -368,8 +382,7 @@
   .skill-heading h2 {
     font-size: 14px;
   }
-  .skill-heading > svg,
-  .skill-downloads a:not(.secondary) svg {
+  .skill-heading > svg {
     display: none;
   }
 }

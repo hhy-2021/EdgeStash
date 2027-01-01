@@ -157,19 +157,17 @@ test('create scoped agent key and revoke access', async ({ page }) => {
   expect((await info()).role).toBe(null)
 })
 
-test('Agent Skill download matches the bundled ZIP and both public URLs target it', async ({ page }) => {
+test('Agent Skill shows the ZIP size and only the GitHub and mirror downloads', async ({ page }) => {
   await login(page)
   await button(page, 'API 密钥').click()
-  const link = (name) => page.getByRole('link', { name, exact: true })
+  const downloads = page.getByRole('group', { name: '下载 Agent Skill' })
+  const link = (name) => downloads.getByRole('link', { name, exact: true })
   const github = 'https://raw.githubusercontent.com/hhy-2021/EdgeStash/main/public/edgestash-skill.zip'
-  await expect(link('从 GitHub 下载 Agent Skill')).toHaveAttribute('href', github)
-  await expect(link('从国内镜像下载 Agent Skill')).toHaveAttribute(
-    'href',
-    'https://gh-proxy.org/' + github,
-  )
-  const [download] = await Promise.all([page.waitForEvent('download'), link('下载 Agent Skill').click()])
-  expect(download.suggestedFilename()).toBe('edgestash-skill.zip')
-  expect(await readFile(await download.path())).toEqual(await readFile('public/edgestash-skill.zip'))
+  await expect(downloads.getByRole('link')).toHaveCount(2)
+  await expect(downloads.getByText('9.05 KB', { exact: true })).toBeVisible()
+  await expect(link('GitHub 下载')).toHaveAttribute('href', github)
+  await expect(link('镜像站下载')).toHaveAttribute('href', 'https://gh-proxy.org/' + github)
+  await expect(page.locator('a[href="/edgestash-skill.zip"]')).toHaveCount(0)
   await button(page, '用户管理').click()
-  await expect(link('下载 Agent Skill')).toHaveCount(0)
+  await expect(downloads).toHaveCount(0)
 })

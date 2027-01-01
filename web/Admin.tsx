@@ -82,8 +82,8 @@ const scopeOptions = [
 const pageSize = 50
 const itemId = (item: Item) => ('email' in item ? item.email : item.id)
 
-const skillArchive = '/edgestash-skill.zip'
-const githubSkill = 'https://raw.githubusercontent.com/hhy-2021/EdgeStash/main/public' + skillArchive
+const githubSkill =
+  'https://raw.githubusercontent.com/hhy-2021/EdgeStash/main/public/edgestash-skill.zip'
 
 function AgentAccess() {
   const endpoint = location.origin + base
@@ -115,22 +115,21 @@ function AgentAccess() {
           </div>
           <p>“把海报.png 上传到 EdgeStash 的「活动」文件夹，给我分享链接和直链。”</p>
         </div>
-        <div className="skill-downloads">
-          <a className="secondary" href={skillArchive} download>
-            <Download />
-            下载 Agent Skill
-          </a>
-          <a href={githubSkill} target="_blank" rel="noreferrer" aria-label="从 GitHub 下载 Agent Skill">
-            GitHub <ArrowUpRight />
+        <div className="skill-downloads" role="group" aria-label="下载 Agent Skill">
+          <span>
+            Agent Skill <small>9.05 KB</small>
+          </span>
+          <a className="secondary" href={githubSkill} target="_blank" rel="noreferrer">
+            <Download /> GitHub 下载
           </a>
           <a
+            className="secondary"
             href={'https://gh-proxy.org/' + githubSkill}
             target="_blank"
             rel="noreferrer"
-            aria-label="从国内镜像下载 Agent Skill"
-            title="第三方下载加速服务 GH-Proxy"
+            title="国内镜像由第三方下载加速服务 GH-Proxy 提供"
           >
-            国内镜像 <ArrowUpRight />
+            <Download /> 镜像站下载
           </a>
         </div>
       </div>

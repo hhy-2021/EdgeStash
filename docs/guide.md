@@ -21,7 +21,7 @@
 
 支持本地技能、能运行 Python 3.10 或更高版本的 Agent 可以使用 [EdgeStash Skill](../skills/edgestash/SKILL.md)。脚本只用 Python 标准库。
 
-1. 在「管理后台 → API 密钥」点击「下载 Agent Skill」，获取随本站部署的版本。也可从 [GitHub](https://raw.githubusercontent.com/hhy-2021/EdgeStash/main/public/edgestash-skill.zip) 或[国内镜像](https://gh-proxy.org/https://raw.githubusercontent.com/hhy-2021/EdgeStash/main/public/edgestash-skill.zip) 获取主分支版本。镜像由第三方 GH-Proxy 提供。
+1. 在「管理后台 → API 密钥」的 Agent Skill 区域，选择 [GitHub 下载](https://raw.githubusercontent.com/hhy-2021/EdgeStash/main/public/edgestash-skill.zip) 或[镜像站下载](https://gh-proxy.org/https://raw.githubusercontent.com/hhy-2021/EdgeStash/main/public/edgestash-skill.zip)。两个入口都指向主分支的 ZIP 文件，国内镜像由第三方 GH-Proxy 提供。
 2. 解压后，把整个 `edgestash` 目录放进 Agent 的技能目录。例如，安装到 Codex 个人技能目录后，应能找到 `~/.codex/skills/edgestash/SKILL.md`。
 3. 在同一页面点击「创建密钥」，选择有效期和所需权限。默认勾选读取和写入。完整密钥只显示一次，请存入密钥管理器。
 4. 在 Agent 运行环境中设置 `EDGESTASH_BASE_URL` 为页面显示的完整 API 地址（含 `/api/v1`），通过密钥管理器注入 `EDGESTASH_KEY`。不要将密钥写入聊天、技能文件或命令行。
